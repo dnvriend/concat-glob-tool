@@ -1,42 +1,34 @@
 ---
-description: Show help information for concat-glob-tool
-argument-hint: command
+description: Show help and examples
+argument-hint: --help
 ---
 
-Display help information for concat-glob-tool CLI commands.
+Display help information with examples.
 
 ## Usage
 
 ```bash
-# Show general help
 concat-glob-tool --help
-
-# Show command-specific help
-concat-glob-tool COMMAND --help
-
-# Show version
 concat-glob-tool --version
 ```
-
-## Arguments
-
-- `COMMAND` (optional): Specific command to get help for
-- `--help` / `-h`: Show help information
-- `--version` / `-v`: Show version information
 
 ## Examples
 
 ```bash
-# General help
+# Show full help
 concat-glob-tool --help
 
-# Command help
-concat-glob-tool search --help
-
-# Version information
+# Show version
 concat-glob-tool --version
+
+# Verbose help with examples
+concat-glob-tool --help | less
 ```
 
 ## Output
 
-Displays usage information, available commands, and options.
+Comprehensive help with:
+- Command syntax
+- All options and flags
+- Working examples
+- Output format description

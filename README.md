@@ -1,5 +1,10 @@
 # concat-glob-tool
 
+<div align="center">
+  <img src=".github/assets/logo-web.png" alt="concat-glob-tool logo" width="200"/>
+  <p><em>Concatenate files with intelligent separators</em></p>
+</div>
+
 [![Python Version](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
@@ -7,14 +12,17 @@
 [![AI Generated](https://img.shields.io/badge/AI-Generated-blueviolet.svg)](https://www.anthropic.com/claude)
 [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-5A67D8.svg)](https://www.anthropic.com/claude/code)
 
-A tool that concats every file matching the glob patterns
+A CLI tool that concatenates files matching glob patterns with intelligent separators and agent-friendly design.
 
 ## Table of Contents
 
 - [About](#about)
+- [Use Cases](#use-cases)
 - [Features](#features)
 - [Installation](#installation)
+- [Configuration](#configuration)
 - [Usage](#usage)
+- [Library Usage](#library-usage)
 - [Multi-Level Verbosity Logging](#multi-level-verbosity-logging)
 - [Shell Completion](#shell-completion)
 - [Development](#development)
@@ -26,10 +34,50 @@ A tool that concats every file matching the glob patterns
 
 ## About
 
-`concat-glob-tool` is a Python CLI tool built with modern tooling and best practices.
+`concat-glob-tool` is a CLI-first utility that concatenates multiple files into a single output file with intelligent separators. Built with modern Python tooling and designed for both human use and AI agent integration.
+
+### What is concat-glob-tool?
+
+`concat-glob-tool` provides a simple yet powerful way to combine multiple files into a single file with clear separators between each file. It's particularly useful for:
+
+- Creating context files for Large Language Models (LLMs)
+- Combining source code for documentation or analysis
+- Aggregating log files or configuration files
+- Building single-file distributions
+
+### Why CLI-First?
+
+This tool follows a CLI-first design philosophy, making it:
+
+- **🤖 Agent-Friendly**: Designed for AI agents (Claude Code) with structured commands, clear error messages, and working examples in help text
+- **🔗 Composable**: JSON output to stdout, logs to stderr for easy piping and integration with automation tools
+- **🧱 Reusable**: Commands serve as building blocks for Claude Code skills, MCP servers, shell scripts, or custom workflows
+- **✅ Reliable**: Type-safe with comprehensive testing ensures predictable behavior in automated systems
+- **📚 Self-Documenting**: Rich help messages guide both humans and agents through usage patterns
+- **🔧 Maintainable**: Modular architecture makes it easy to extend, debug, and evolve
+
+### Dual-Mode Operation
+
+- **CLI Mode**: Use as a standalone command-line tool with all features
+- **Library Mode**: Import core functions for programmatic integration in Python scripts
+
+## Use Cases
+
+- 📚 **LLM Context Generation**: Combine multiple source files into a single context file for feeding to Large Language Models
+- 💻 **Code Documentation**: Aggregate source code files for documentation or code review
+- 🔍 **Log Analysis**: Merge multiple log files with clear file separators for easier analysis
+- 📦 **Single-File Distribution**: Create self-contained bundles of configuration or template files
+- 🎯 **RAG Preparation**: Prepare documents for Retrieval-Augmented Generation systems
+- 🤖 **Agent Integration**: Build reusable file processing pipelines for AI automation workflows
 
 ## Features
 
+- 🎯 **Glob Pattern Matching**: Support for multiple glob patterns including recursive patterns (`**/*.py`)
+- 📥 **Stdin Support**: Read file paths from stdin for integration with other tools (e.g., `find`)
+- 🔀 **Intelligent Separators**: Files are separated with headers including the filename
+- 🔍 **Dry-Run Mode**: Preview operations before execution (enabled by default)
+- 💪 **Force Overwrite**: Safely overwrite existing files with explicit flag
+- 🎨 **Custom Separators**: Configurable separator text between files
 - ✅ Type-safe with mypy strict mode
 - ✅ Linted with ruff
 - ✅ Tested with pytest
@@ -37,6 +85,7 @@ A tool that concats every file matching the glob patterns
 - 🐚 Shell completion for bash, zsh, and fish
 - 🔒 Security scanning with bandit, pip-audit, and gitleaks
 - ✅ Modern Python tooling (uv, mise, click)
+- 📦 Dual-mode: CLI tool + importable Python library
 
 ## Installation
 
@@ -72,22 +121,373 @@ uv tool install .
 concat-glob-tool --version
 ```
 
+## Configuration
+
+No configuration files are required. All settings are controlled via command-line flags.
+
+### Environment Variable Expansion
+
+Glob patterns support:
+- **Home directory expansion**: `~` expands to your home directory
+- **Environment variables**: `$VAR` or `${VAR}` expand to environment variable values
+- **Relative paths**: Automatically resolved from current working directory
+
 ## Usage
 
-### Basic Usage
+### Quick Start
 
 ```bash
-# Show help
-concat-glob-tool --help
+# Preview concatenation (dry-run mode, default)
+concat-glob-tool '*.py' --output-file result.txt
 
-# Run the tool
-concat-glob-tool
+# Execute concatenation
+concat-glob-tool '*.py' --output-file result.txt --no-dry-run
 
-# Run with verbose output
-concat-glob-tool -v      # INFO level
-concat-glob-tool -vv     # DEBUG level
-concat-glob-tool -vvv    # TRACE level (includes library internals)
+# Multiple patterns
+concat-glob-tool '*.py' '*.md' -o combined.txt --no-dry-run
+
+# Recursive patterns
+concat-glob-tool 'src/**/*.py' -o all-code.txt --no-dry-run
 ```
+
+### Complete CLI Reference
+
+```bash
+concat-glob-tool [PATTERNS...] --output-file FILE [OPTIONS]
+concat-glob-tool --stdin --output-file FILE [OPTIONS]
+```
+
+#### Arguments
+
+- `PATTERNS...` - One or more glob patterns (e.g., `*.py`, `src/**/*.md`)
+
+#### Options
+
+| Option | Short | Description | Default |
+|--------|-------|-------------|---------|
+| `--output-file` | `-o` | Output file path (required) | - |
+| `--stdin` | `-s` | Read file paths from stdin | False |
+| `--separator` | - | Separator text between files | `---` |
+| `--dry-run` | `-n` | Preview without writing | True |
+| `--no-dry-run` | - | Execute the concatenation | False |
+| `--force` | `-f` | Overwrite existing output file | False |
+| `--verbose` | `-v` | Enable verbose output (repeatable) | 0 |
+| `--version` | - | Show version | - |
+| `--help` | - | Show help message | - |
+
+### Examples
+
+#### Basic Concatenation
+
+```bash
+# Concatenate all Python files in current directory
+concat-glob-tool '*.py' -o output.txt --no-dry-run
+
+# Concatenate multiple file types
+concat-glob-tool '*.py' '*.md' '*.txt' -o combined.txt --no-dry-run
+```
+
+#### Recursive Patterns
+
+```bash
+# All Python files in src/ and subdirectories
+concat-glob-tool 'src/**/*.py' -o all-code.txt --no-dry-run
+
+# Multiple recursive patterns
+concat-glob-tool 'src/**/*.py' 'tests/**/*.py' -o codebase.txt --no-dry-run
+```
+
+#### Stdin Integration
+
+```bash
+# Use find to locate files
+find . -name '*.py' -type f | concat-glob-tool --stdin -o output.txt --no-dry-run
+
+# Use fd (faster find alternative)
+fd -e py | concat-glob-tool --stdin -o output.txt --no-dry-run
+
+# Filter with grep
+find . -name '*.py' | grep -v test | concat-glob-tool --stdin -o output.txt --no-dry-run
+```
+
+#### Custom Separators
+
+```bash
+# Custom separator text
+concat-glob-tool '*.py' -o output.txt --separator '====' --no-dry-run
+
+# Simple separator
+concat-glob-tool '*.py' -o output.txt --separator '---' --no-dry-run
+```
+
+#### Dry-Run and Force
+
+```bash
+# Preview without writing (default)
+concat-glob-tool '*.py' -o output.txt
+
+# Preview with verbose output
+concat-glob-tool '*.py' -o output.txt -v
+
+# Execute concatenation
+concat-glob-tool '*.py' -o output.txt --no-dry-run
+
+# Overwrite existing file
+concat-glob-tool '*.py' -o existing.txt --force --no-dry-run
+```
+
+#### LLM Context Generation
+
+```bash
+# Create context file for Claude Code
+concat-glob-tool 'src/**/*.py' 'tests/**/*.py' '*.md' \
+    -o llm-context.txt \
+    --separator '---' \
+    --no-dry-run
+
+# Create documentation bundle
+concat-glob-tool 'docs/**/*.md' 'README.md' 'CLAUDE.md' \
+    -o full-docs.txt \
+    --no-dry-run
+```
+
+### Output Format
+
+Files are concatenated with this separator format between each file (except before the first file):
+
+```
+---
+# /path/to/file.py
+---
+[file contents]
+```
+
+The separator includes:
+- Blank line before separator
+- Separator line (`---` by default)
+- Comment line with full file path
+- Separator line
+- Blank line before file contents
+
+### Error Handling
+
+The tool provides clear error messages with solutions:
+
+```bash
+# No matches
+$ concat-glob-tool '*.nonexistent' -o out.txt --no-dry-run
+Error: No files matched the patterns: *.nonexistent
+
+Solution: Verify glob patterns are correct. Examples:
+  - '*.py' for Python files in current directory
+  - '**/*.py' for Python files recursively
+
+# Output exists
+$ concat-glob-tool '*.py' -o existing.txt --no-dry-run
+Error: Output file already exists: existing.txt
+
+Solution: Use --force to overwrite or choose a different output file.
+
+# Invalid stdin usage
+$ concat-glob-tool '*.py' --stdin -o out.txt
+Error: Cannot use both --stdin and glob patterns.
+
+Solution: Use either --stdin OR provide glob patterns, not both.
+```
+
+## Library Usage
+
+`concat-glob-tool` can also be used as a Python library for programmatic integration.
+
+### Installation as Library
+
+```bash
+pip install concat-glob-tool
+# or
+uv add concat-glob-tool
+```
+
+### Core API
+
+```python
+from concat_glob_tool import (
+    expand_glob_patterns,
+    concatenate_files,
+    format_separator,
+    read_paths_from_stdin,
+    ConcatError,
+    NoMatchesError,
+    OutputExistsError,
+)
+from pathlib import Path
+
+# Expand glob patterns
+files = expand_glob_patterns(["*.py", "src/**/*.md"])
+print(f"Found {len(files)} files")
+
+# Concatenate files
+result = concatenate_files(
+    files=files,
+    output_file=Path("output.txt"),
+    separator="---",
+    force=False,
+    dry_run=False,
+)
+
+print(f"Concatenated {result['files_count']} files")
+print(f"Wrote {result['bytes_written']} bytes to {result['output_file']}")
+```
+
+### Exception Handling
+
+```python
+from pathlib import Path
+from concat_glob_tool import (
+    concatenate_files,
+    expand_glob_patterns,
+    NoMatchesError,
+    OutputExistsError,
+    ConcatError,
+)
+
+try:
+    # Expand patterns
+    files = expand_glob_patterns(["*.py"])
+
+    # Concatenate
+    result = concatenate_files(
+        files=files,
+        output_file=Path("output.txt"),
+        force=False,
+        dry_run=False,
+    )
+
+    print(f"Success: {result}")
+
+except NoMatchesError as e:
+    print(f"No files found: {e}")
+except OutputExistsError as e:
+    print(f"Output exists: {e}")
+except ConcatError as e:
+    print(f"Concatenation error: {e}")
+```
+
+### Custom Separator Formatting
+
+```python
+from concat_glob_tool import format_separator
+
+# Format separator with filename
+sep = format_separator("myfile.py", "---")
+print(sep)
+# Output:
+# \n---\n# myfile.py\n---\n
+```
+
+### Reading from Stdin (Programmatic)
+
+```python
+import sys
+from concat_glob_tool import read_paths_from_stdin
+from pathlib import Path
+
+# Simulate stdin with file paths
+sys.stdin = open("file_list.txt", "r")
+paths = read_paths_from_stdin()
+
+for path in paths:
+    print(f"File: {path}")
+```
+
+### Integration Example
+
+```python
+#!/usr/bin/env python3
+"""Example: Concatenate Python files with custom logic."""
+
+from pathlib import Path
+from concat_glob_tool import expand_glob_patterns, concatenate_files
+
+def main():
+    # Find all Python files
+    files = expand_glob_patterns(["src/**/*.py", "tests/**/*.py"])
+
+    # Filter files (e.g., exclude __init__.py)
+    filtered_files = [f for f in files if f.name != "__init__.py"]
+
+    # Concatenate
+    result = concatenate_files(
+        files=filtered_files,
+        output_file=Path("codebase.txt"),
+        separator="===",
+        force=True,
+        dry_run=False,
+    )
+
+    print(f"✅ Concatenated {result['files_count']} files")
+    print(f"📝 Output: {result['output_file']}")
+    print(f"💾 Size: {result['bytes_written']} bytes")
+
+if __name__ == "__main__":
+    main()
+```
+
+### API Reference
+
+#### `expand_glob_patterns(patterns: list[str]) -> list[Path]`
+
+Expand glob patterns to list of file paths.
+
+**Parameters:**
+- `patterns`: List of glob patterns (e.g., `["*.py", "**/*.md"]`)
+
+**Returns:**
+- Sorted list of unique file paths
+
+**Raises:**
+- `NoMatchesError`: If no files match any patterns
+
+#### `concatenate_files(files, output_file, separator="---", force=False, dry_run=True) -> dict`
+
+Concatenate files to output file with separator.
+
+**Parameters:**
+- `files`: List of `Path` objects to concatenate
+- `output_file`: Output file path (`Path` object)
+- `separator`: Separator text (default: `"---"`)
+- `force`: Overwrite existing output file (default: `False`)
+- `dry_run`: Preview without writing (default: `True`)
+
+**Returns:**
+- Dictionary with keys:
+  - `files_count`: Number of files processed
+  - `output_file`: Output file path as string
+  - `bytes_written`: Total bytes written (0 in dry-run mode)
+
+**Raises:**
+- `OutputExistsError`: If output exists and `force=False`
+
+#### `format_separator(filename: str, separator_text: str) -> str`
+
+Format the separator with filename.
+
+**Parameters:**
+- `filename`: Name of the file
+- `separator_text`: Base separator text
+
+**Returns:**
+- Formatted separator string: `\n---\n# FILENAME\n---\n`
+
+#### `read_paths_from_stdin() -> list[Path]`
+
+Read file paths from stdin (one per line).
+
+**Returns:**
+- List of file paths
+
+**Raises:**
+- `NoMatchesError`: If no valid paths provided
+- `ConcatError`: If a path doesn't exist or isn't a file
 
 ## Multi-Level Verbosity Logging
 

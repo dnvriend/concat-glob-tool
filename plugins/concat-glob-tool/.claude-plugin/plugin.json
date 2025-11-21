@@ -1,9 +1,8 @@
 {
     "name": "concat-glob-tool",
-    "description": "A tool that concats every file matching the glob patterns",
+    "description": "concat-glob-tool-plugin",
     "version": "0.1.0",
     "author": {
-        "name": "Dennis Vriend",
-        "email": "dvriend@ilionx.com"
+        "name": "Dennis Vriend"
     }
 }
