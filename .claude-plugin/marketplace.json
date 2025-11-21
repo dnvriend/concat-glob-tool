@@ -1,0 +1,19 @@
+{
+    "name": "concat-glob-tool",
+    "owner": {
+        "name": "Dennis Vriend",
+        "email": "dvriend@ilionx.com",
+        "url": "https://github.com/dnvriend"
+    },
+    "metadata": {
+        "description": "Marketplace for concat-glob-tool CLI plugin - A tool that concats every file matching the glob patterns",
+        "version": "0.1.0"
+    },
+    "plugins": [
+        {
+            "name": "concat-glob-tool",
+            "source": "./plugins/concat-glob-tool",
+            "description": "A tool that concats every file matching the glob patterns"
+        }
+    ]
+}
