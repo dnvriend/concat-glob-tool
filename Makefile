@@ -44,10 +44,10 @@ run: ## Run concat-glob-tool (usage: make run ARGS="...")
 	uv run concat-glob-tool $(ARGS)
 
 build: ## Build package
-	uv build
+	uv build --force-pep517
 
-install-global: ## Install globally with uv tool
-	uv tool install . --reinstall
+install-global: build uninstall-global ## Install globally with uv tool (rebuilds first)
+	uv tool install .
 
 uninstall-global: ## Uninstall global installation
 	uv tool uninstall concat-glob-tool
